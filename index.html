@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>CDs WoW: Forever</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #0f1115;
+      color: #f3f4f6;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 { font-size: 22px; margin-bottom: 16px; }
+    .card {
+      background: #1a1e26;
+      border: 1px solid #2b313e;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .titulo { font-size: 16px; font-weight: 600; color: #93c5fd; }
+    .cuenta { font-size: 28px; font-weight: 700; margin: 8px 0; }
+    .fecha { font-size: 13px; color: #9ca3af; }
+    .listo { color: #34d399; }
+    button {
+      width: 100%;
+      padding: 14px;
+      border: 0;
+      border-radius: 12px;
+      background: #2563eb;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 600;
+      margin-top: 6px;
+    }
+    .sync { font-size: 12px; color: #9ca3af; text-align: center; margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <h1>CDs Profesiones</h1>
+
+  <div class="card">
+    <div class="titulo">Transmutación de Arcanita</div>
+    <div id="arc-cuenta" class="cuenta">Cargando...</div>
+    <div id="arc-fecha" class="fecha"></div>
+  </div>
+
+  <div class="card">
+    <div class="titulo">Salero (Salt Shaker)</div>
+    <div id="salt-cuenta" class="cuenta">Cargando...</div>
+    <div id="salt-fecha" class="fecha"></div>
+  </div>
+
+  <button onclick="cargarDatos()">Actualizar ahora</button>
+  <div id="estado-sync" class="sync"></div>
+
+  <script>
+    const URL_RAW = "https://gist.githubusercontent.com/Therake19/bd928b20d0394d685351a98dd9c9acc9/raw/gistfile1.txt";
+    const ZONA_AR = "America/Argentina/Buenos_Aires";
+    let datos = { arcaniteReadyAt: null, saltReadyAt: null, updatedAt: null };
+
+    function formatearRestante(ts) {
+      if (!ts) return { texto: "Sin dato", listo: false, fechaStr: "" };
+      const ahora = Math.floor(Date.now() / 1000);
+      const diff = ts - ahora;
+      const fecha = new Date(ts * 1000);
+      const fechaStr = "Listo (ART): " + fecha.toLocaleString("es-AR", {
+        timeZone: ZONA_AR,
+        day: "2-digit",
+        month: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+
+      if (diff <= 0) return { texto: "¡LISTO!", listo: true, fechaStr };
+
+      const dias = Math.floor(diff / 86400);
+      const horas = Math.floor((diff % 86400) / 3600);
+      const mins = Math.floor((diff % 3600) / 60);
+      const segs = diff % 60;
+
+      const partes = [];
+      if (dias > 0) partes.push(`${dias}d`);
+      partes.push(`${horas}h ${mins}m ${segs}s`);
+      return { texto: partes.join(" "), listo: false, fechaStr };
+    }
+
+    function pintar() {
+      const arc = formatearRestante(datos.arcaniteReadyAt);
+      const salt = formatearRestante(datos.saltReadyAt);
+
+      const elArc = document.getElementById("arc-cuenta");
+      elArc.textContent = arc.texto;
+      elArc.className = "cuenta" + (arc.listo ? " listo" : "");
+      document.getElementById("arc-fecha").textContent = arc.fechaStr;
+
+      const elSalt = document.getElementById("salt-cuenta");
+      elSalt.textContent = salt.texto;
+      elSalt.className = "cuenta" + (salt.listo ? " listo" : "");
+      document.getElementById("salt-fecha").textContent = salt.fechaStr;
+
+      if (datos.updatedAt) {
+        const up = new Date(datos.updatedAt * 1000).toLocaleTimeString("es-AR", {
+          timeZone: ZONA_AR,
+          hour: "2-digit",
+          minute: "2-digit"
+        });
+        document.getElementById("estado-sync").textContent = `Última sync desde PC (ART): ${up}`;
+      }
+    }
+
+    async function cargarDatos() {
+      try {
+        document.getElementById("estado-sync").textContent = "Actualizando...";
+        const resp = await fetch(`${URL_RAW}?t=${Date.now()}`, { cache: "no-store" });
+        datos = await resp.json();
+        pintar();
+      } catch (e) {
+        document.getElementById("estado-sync").textContent = "Error al leer GitHub";
+      }
+    }
+
+    cargarDatos();
+    setInterval(pintar, 1000);
+  </script>
+</body>
+</html>
