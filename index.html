@@ -6,125 +6,231 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>CDs WoW: Forever</title>
   <style>
+    :root {
+      --bg: #0e1116;
+      --card: #161b22;
+      --card-border: #262e3a;
+      --text: #f0f6fc;
+      --muted: #8b949e;
+      --ready: #3fb950;
+      --gold: #e3b341;
+      --btn: #238636;
+      --btn-hover: #2ea043;
+      --accent: #58a6ff;
+    }
+
+    * { box-sizing: border-box; }
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
-      background: #0f1115;
-      color: #f3f4f6;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
       margin: 0;
-      padding: 20px;
+      padding: 18px 16px 32px;
     }
-    h1 { font-size: 22px; margin-bottom: 16px; }
+
+    .contenedor {
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      font-size: 21px;
+      margin: 0 0 14px;
+      letter-spacing: -0.2px;
+    }
+
     .card {
-      background: #1a1e26;
-      border: 1px solid #2b313e;
-      border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 14px;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 15px 16px;
+      margin-bottom: 12px;
     }
-    .titulo { font-size: 16px; font-weight: 600; color: #93c5fd; }
-    .cuenta { font-size: 28px; font-weight: 700; margin: 8px 0; }
-    .fecha { font-size: 13px; color: #9ca3af; }
-    .listo { color: #34d399; }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .titulo {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .precio-badge {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--gold);
+      background: rgba(227, 179, 65, 0.12);
+      border: 1px solid rgba(227, 179, 65, 0.28);
+      padding: 4px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .cuenta {
+      font-size: 26px;
+      font-weight: 700;
+      margin: 10px 0 8px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .listo {
+      color: var(--ready);
+    }
+
+    .barra-fondo {
+      width: 100%;
+      height: 9px;
+      background: #212832;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 6px 0 10px;
+    }
+
+    .barra-relleno {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: var(--accent);
+      transition: width 0.4s ease;
+    }
+
+    .barra-relleno.listo {
+      width: 100%;
+      background: var(--ready);
+    }
+
+    .card-pie {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+      gap: 8px;
+    }
+
+    .pct {
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      opacity: 0.85;
+    }
+
     button {
       width: 100%;
       padding: 14px;
       border: 0;
-      border-radius: 12px;
-      background: #2563eb;
+      border-radius: 14px;
+      background: var(--btn);
       color: #fff;
       font-size: 16px;
       font-weight: 600;
       margin-top: 6px;
+      cursor: pointer;
     }
-    .sync { font-size: 12px; color: #9ca3af; text-align: center; margin-top: 12px; }
+
+    button:active {
+      background: var(--btn-hover);
+    }
+
+    .sync {
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 12px;
+    }
   </style>
 </head>
 <body>
-  <h1>CDs Profesiones</h1>
+  <div class="contenedor">
+    <h1>CDs Profesiones</h1>
 
-  <div class="card">
-    <div class="titulo">Transmutación de Arcanita</div>
-    <div id="arc-cuenta" class="cuenta">Cargando...</div>
-    <div id="arc-fecha" class="fecha"></div>
+    <!-- 1. Arcanite Transmutation -->
+    <div class="card">
+      <div class="card-top">
+        <div class="titulo">Transmutación de Arcanita</div>
+        <div id="arc-precio" class="precio-badge">—</div>
+      </div>
+      <div id="arc-cuenta" class="cuenta">Cargando...</div>
+      <div class="barra-fondo">
+        <div id="arc-barra" class="barra-relleno" style="background: #a371f7;"></div>
+      </div>
+      <div class="card-pie">
+        <div id="arc-fecha"></div>
+        <div id="arc-pct" class="pct"></div>
+      </div>
+    </div>
+
+    <!-- 2. Salt Shaker -->
+    <div class="card">
+      <div class="card-top">
+        <div class="titulo">Salero (Salt Shaker)</div>
+        <div id="salt-precio" class="precio-badge">—</div>
+      </div>
+      <div id="salt-cuenta" class="cuenta">Cargando...</div>
+      <div class="barra-fondo">
+        <div id="salt-barra" class="barra-relleno" style="background: #f0883e;"></div>
+      </div>
+      <div class="card-pie">
+        <div id="salt-fecha"></div>
+        <div id="salt-pct" class="pct"></div>
+      </div>
+    </div>
+
+    <!-- 3. Mooncloth -->
+    <div class="card">
+      <div class="card-top">
+        <div class="titulo">Tela lunar (Mooncloth)</div>
+        <div id="moon-precio" class="precio-badge">—</div>
+      </div>
+      <div id="moon-cuenta" class="cuenta">Cargando...</div>
+      <div class="barra-fondo">
+        <div id="moon-barra" class="barra-relleno" style="background: #58a6ff;"></div>
+      </div>
+      <div class="card-pie">
+        <div id="moon-fecha"></div>
+        <div id="moon-pct" class="pct"></div>
+      </div>
+    </div>
+
+    <button onclick="cargarDatos()">Actualizar ahora</button>
+    <div id="estado-sync" class="sync"></div>
   </div>
-
-  <div class="card">
-    <div class="titulo">Salero (Salt Shaker)</div>
-    <div id="salt-cuenta" class="cuenta">Cargando...</div>
-    <div id="salt-fecha" class="fecha"></div>
-  </div>
-
-  <button onclick="cargarDatos()">Actualizar ahora</button>
-  <div id="estado-sync" class="sync"></div>
 
   <script>
     const URL_RAW = "https://gist.githubusercontent.com/Therake19/bd928b20d0394d685351a98dd9c9acc9/raw/gistfile1.txt";
     const ZONA_AR = "America/Argentina/Buenos_Aires";
-    let datos = { arcaniteReadyAt: null, saltReadyAt: null, updatedAt: null };
 
-    function formatearRestante(ts) {
-      if (!ts) return { texto: "Sin dato", listo: false, fechaStr: "" };
+    const DURACIONES_DEFECTO = {
+      arcanite: 172800,
+      salt: 259200,
+      moon: 345600
+    };
+
+    let datos = {
+      arcaniteReadyAt: null,
+      saltReadyAt: null,
+      moonclothReadyAt: null,
+      durations: {},
+      prices: {},
+      updatedAt: null
+    };
+
+    function formatearCD(tsReady, duracionSegundos) {
+      if (!tsReady) {
+        return {
+          texto: "Sin dato",
+          listo: false,
+          fechaStr: "",
+          porcentaje: 0
+        };
+      }
+
       const ahora = Math.floor(Date.now() / 1000);
-      const diff = ts - ahora;
-      const fecha = new Date(ts * 1000);
-      const fechaStr = "Listo (ART): " + fecha.toLocaleString("es-AR", {
-        timeZone: ZONA_AR,
-        day: "2-digit",
-        month: "2-digit",
-        hour: "2-digit",
-        minute: "2-digit"
-      });
-
-      if (diff <= 0) return { texto: "¡LISTO!", listo: true, fechaStr };
-
-      const dias = Math.floor(diff / 86400);
-      const horas = Math.floor((diff % 86400) / 3600);
-      const mins = Math.floor((diff % 3600) / 60);
-      const segs = diff % 60;
-
-      const partes = [];
-      if (dias > 0) partes.push(`${dias}d`);
-      partes.push(`${horas}h ${mins}m ${segs}s`);
-      return { texto: partes.join(" "), listo: false, fechaStr };
-    }
-
-    function pintar() {
-      const arc = formatearRestante(datos.arcaniteReadyAt);
-      const salt = formatearRestante(datos.saltReadyAt);
-
-      const elArc = document.getElementById("arc-cuenta");
-      elArc.textContent = arc.texto;
-      elArc.className = "cuenta" + (arc.listo ? " listo" : "");
-      document.getElementById("arc-fecha").textContent = arc.fechaStr;
-
-      const elSalt = document.getElementById("salt-cuenta");
-      elSalt.textContent = salt.texto;
-      elSalt.className = "cuenta" + (salt.listo ? " listo" : "");
-      document.getElementById("salt-fecha").textContent = salt.fechaStr;
-
-      if (datos.updatedAt) {
-        const up = new Date(datos.updatedAt * 1000).toLocaleTimeString("es-AR", {
-          timeZone: ZONA_AR,
-          hour: "2-digit",
-          minute: "2-digit"
-        });
-        document.getElementById("estado-sync").textContent = `Última sync desde PC (ART): ${up}`;
-      }
-    }
-
-    async function cargarDatos() {
-      try {
-        document.getElementById("estado-sync").textContent = "Actualizando...";
-        const resp = await fetch(`${URL_RAW}?t=${Date.now()}`, { cache: "no-store" });
-        datos = await resp.json();
-        pintar();
-      } catch (e) {
-        document.getElementById("estado-sync").textContent = "Error al leer GitHub";
-      }
-    }
-
-    cargarDatos();
-    setInterval(pintar, 1000);
-  </script>
-</body>
-</html>
+      const diff = tsReady - ahora;
+      const fecha = new Date(tsReady * 1000);
+      const fechaStr = "Listo (ART): " + fecha.toLocale
