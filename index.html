@@ -100,11 +100,6 @@
       transition: width 0.4s ease;
     }
 
-    .barra-relleno.listo {
-      width: 100%;
-      background: var(--ready);
-    }
-
     .card-pie {
       display: flex;
       justify-content: space-between;
@@ -202,7 +197,7 @@
   </div>
 
   <script>
-    const URL_RAW = "https://gist.githubusercontent.com/Therake19/bd928b20d0394d685351a98dd9c9acc9/raw/gistfile1.txt";
+    const URL_API = "https://api.github.com/gists/bd928b20d0394d685351a98dd9c9acc9";
     const ZONA_AR = "America/Argentina/Buenos_Aires";
 
     const DURACIONES_DEFECTO = {
@@ -233,4 +228,113 @@
       const ahora = Math.floor(Date.now() / 1000);
       const diff = tsReady - ahora;
       const fecha = new Date(tsReady * 1000);
-      const fechaStr = "Listo (ART): " + fecha.toLocale
+      const fechaStr = "Listo (ART): " + fecha.toLocaleString("es-AR", {
+        timeZone: ZONA_AR,
+        day: "2-digit",
+        month: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+
+      if (diff <= 0) {
+        return {
+          texto: "¡LISTO!",
+          listo: true,
+          fechaStr,
+          porcentaje: 100
+        };
+      }
+
+      const total = duracionSegundos && duracionSegundos > 0 ? duracionSegundos : 172800;
+      const transcurrido = Math.max(0, total - diff);
+      const porcentaje = Math.min(99, Math.max(0, Math.round((transcurrido / total) * 100)));
+
+      const dias = Math.floor(diff / 86400);
+      const horas = Math.floor((diff % 86400) / 3600);
+      const mins = Math.floor((diff % 3600) / 60);
+      const segs = diff % 60;
+
+      const partes = [];
+      if (dias > 0) partes.push(`${dias}d`);
+      partes.push(`${horas}h ${mins}m ${segs}s`);
+
+      return {
+        texto: partes.join(" "),
+        listo: false,
+        fechaStr,
+        porcentaje
+      };
+    }
+
+    function actualizarTarjeta(prefijo, tsReady, duracion, precioTexto, colorNormal) {
+      const info = formatearCD(tsReady, duracion);
+
+      const elCuenta = document.getElementById(`${prefijo}-cuenta`);
+      elCuenta.textContent = info.texto;
+      elCuenta.className = "cuenta" + (info.listo ? " listo" : "");
+
+      const elBarra = document.getElementById(`${prefijo}-barra`);
+      elBarra.style.width = `${info.porcentaje}%`;
+      elBarra.style.background = info.listo ? "var(--ready)" : colorNormal;
+
+      document.getElementById(`${prefijo}-fecha`).textContent = info.fechaStr;
+      document.getElementById(`${prefijo}-pct`).textContent = tsReady ? `${info.porcentaje}%` : "";
+      document.getElementById(`${prefijo}-precio`).textContent = precioTexto || "—";
+    }
+
+    function pintar() {
+      const durs = datos.durations || {};
+      const prices = datos.prices || {};
+
+      actualizarTarjeta(
+        "arc",
+        datos.arcaniteReadyAt,
+        durs.arcanite || DURACIONES_DEFECTO.arcanite,
+        prices.arcanite,
+        "#a371f7"
+      );
+
+      actualizarTarjeta(
+        "salt",
+        datos.saltReadyAt,
+        durs.salt || DURACIONES_DEFECTO.salt,
+        prices.salt,
+        "#f0883e"
+      );
+
+      actualizarTarjeta(
+        "moon",
+        datos.moonclothReadyAt,
+        durs.mooncloth || DURACIONES_DEFECTO.moon,
+        prices.mooncloth,
+        "#58a6ff"
+      );
+
+      if (datos.updatedAt) {
+        const up = new Date(datos.updatedAt * 1000).toLocaleTimeString("es-AR", {
+          timeZone: ZONA_AR,
+          hour: "2-digit",
+          minute: "2-digit"
+        });
+        document.getElementById("estado-sync").textContent = `Última sync desde PC (ART): ${up}`;
+      }
+    }
+
+    async function cargarDatos() {
+      try {
+        document.getElementById("estado-sync").textContent = "Actualizando...";
+        const resp = await fetch(URL_API, { cache: "no-store" });
+        const gist = await resp.json();
+        const archivo = Object.values(gist.files)[0];
+        datos = JSON.parse(archivo.content);
+        pintar();
+      } catch (e) {
+        document.getElementById("estado-sync").textContent = "Error al leer GitHub: " + e.message;
+      }
+    }
+
+    cargarDatos();
+    setInterval(pintar, 1000);
+  </script>
+</body>
+</html>
